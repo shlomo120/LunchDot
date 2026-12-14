@@ -1,0 +1,38 @@
+{
+  "shortcuts": [
+    {
+      "name": "Project terminal + dev server",
+      "steps": [
+        { "run": "wt.exe", "args": "-w 0 nt -d %USERPROFILE%\\Projects\\my-app" },
+        { "wait": 1500 },
+        { "type": "npm run dev" },
+        { "key": "enter" }
+      ]
+    },
+    {
+      "name": "Two tabs: cd + git status",
+      "steps": [
+        { "run": "wt.exe", "args": "-w 0 nt" },
+        { "wait": 1500 },
+        { "type": "cd %USERPROFILE%\\Projects\\my-app" },
+        { "key": "enter" },
+        { "wait": 300 },
+        { "type": "git status" },
+        { "key": "enter" },
+        { "key": "ctrl+shift+t" }
+      ]
+    },
+    {
+      "name": "Folder: Downloads",
+      "steps": [
+        { "run": "explorer.exe", "args": "%USERPROFILE%\\Downloads" }
+      ]
+    },
+    {
+      "name": "Website: GitHub",
+      "steps": [
+        { "run": "https://github.com" }
+      ]
+    }
+  ]
+}
