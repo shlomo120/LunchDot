@@ -79,7 +79,7 @@ You can put the same `.lnk` on your desktop, taskbar or dock.
 
 | Step | What it does | Example |
 |---|---|---|
-| `run` | Starts a program, file, folder or URL. Optional `args` and `dir` (working directory). | `{ "run": "explorer.exe", "args": "%USERPROFILE%\\Downloads" }` |
+| `run` | Starts a program, file, folder or URL. Optional `args`, `dir` (working directory) and `"admin": true` (run as administrator, with a UAC prompt). | `{ "run": "explorer.exe", "args": "%USERPROFILE%\\Downloads" }` |
 | `wait` | Pauses for N milliseconds. | `{ "wait": 1500 }` |
 | `type` | Types text into the focused window. | `{ "type": "git status" }` |
 | `key` | Presses a key or a combination. | `{ "key": "enter" }`, `{ "key": "ctrl+shift+t" }` |
@@ -87,6 +87,7 @@ You can put the same `.lnk` on your desktop, taskbar or dock.
 - Environment variables such as `%USERPROFILE%` work in `run`, `args`, `dir` and `type`.
 - Backslashes in JSON have to be doubled: `C:\\Projects\\my-app`.
 - A trailing comma before `]` or `}` is tolerated.
+- With `"admin": true`, put the whole command in `args`. Windows blocks keystrokes from a normal app into an elevated window (UIPI), so `type` and `key` can't reach it. Example: `{ "run": "powershell.exe", "args": "-NoExit -Command Restart-Service -Name Spooler", "admin": true }`
 - Key names: letters, digits, `enter`, `tab`, `esc`, `space`, `back`, `del`, `up`, `down`, `left`, `right`, `home`, `end`, `F1` to `F12`, plus the modifiers `ctrl`, `shift`, `alt` and `win`. Names come from .NET's `System.Windows.Forms.Keys`.
 
 ### Windows Terminal tips
@@ -155,7 +156,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\LunchDot\l
 
 | שלב | מה הוא עושה |
 |---|---|
-| `run` | מפעיל תוכנה, קובץ, תיקייה או כתובת אינטרנט. אפשר להוסיף `args` (פרמטרים) ו-`dir` (תיקיית עבודה). |
+| `run` | מפעיל תוכנה, קובץ, תיקייה או כתובת אינטרנט. אפשר להוסיף `args` (פרמטרים), `dir` (תיקיית עבודה) ו-`"admin": true` (הרצה כמנהל, עם אישור UAC). |
 | `wait` | השהיה של מספר מילישניות. |
 | `type` | מקליד טקסט לחלון שנמצא בפוקוס. |
 | `key` | לוחץ על מקש או על צירוף מקשים, למשל `enter` או `ctrl+shift+t`. |
@@ -163,6 +164,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\LunchDot\l
 - משתני סביבה כמו `%USERPROFILE%` עובדים ב-`run`, ב-`args`, ב-`dir` וב-`type`.
 - ב-JSON צריך לכתוב כל לוכסן הפוך פעמיים: `C:\\Projects\\my-app`.
 - פסיק מיותר לפני `]` או `}` לא שובר את הקובץ.
+- עם `"admin": true` צריך לשים את כל הפקודה ב-`args`. Windows חוסם הקלדה מתוכנה רגילה לחלון שרץ כמנהל, ולכן `type` ו-`key` לא יגיעו אליו.
 
 ### טיפים ל-Windows Terminal
 

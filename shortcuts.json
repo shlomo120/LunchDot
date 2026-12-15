@@ -23,6 +23,12 @@
       ]
     },
     {
+      "name": "Admin: restart print spooler",
+      "steps": [
+        { "run": "powershell.exe", "args": "-NoExit -Command Restart-Service -Name Spooler; Get-Service Spooler", "admin": true }
+      ]
+    },
+    {
       "name": "Folder: Downloads",
       "steps": [
         { "run": "explorer.exe", "args": "%USERPROFILE%\\Downloads" }

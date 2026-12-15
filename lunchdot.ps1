@@ -1,5 +1,5 @@
 ﻿# LunchDot - floating shortcut menu. Shortcuts live in shortcuts.json next to this file.
-# Steps: {"run":exe,"args":..,"dir":..}  {"wait":ms}  {"type":text}  {"key":"enter" | "ctrl+shift+t"}
+# Steps: {"run":exe,"args":..,"dir":..,"admin":true}  {"wait":ms}  {"type":text}  {"key":"enter" | "ctrl+shift+t"}
 # Usage: lunchdot.ps1            -> show the bubble
 #        lunchdot.ps1 -Run NAME  -> run one shortcut and exit (no UI)
 param([string]$Run)
@@ -62,13 +62,14 @@ $runner = {
                 $a = @{ FilePath = (& $x $s.run) }
                 if ($s.args) { $a.ArgumentList = (& $x $s.args) }
                 if ($s.dir)  { $a.WorkingDirectory = (& $x $s.dir) }
-                try { Start-Process @a -ErrorAction Stop }
-                catch {
-                    # App execution aliases (wt.exe etc.) can fail via ShellExecute here; cmd's start handles them.
-                    $a.ArgumentList = '/c start "" "{0}" {1}' -f $a.FilePath, $a.ArgumentList
-                    $a.FilePath = 'cmd.exe'
-                    Start-Process @a -WindowStyle Hidden -ErrorAction Stop
-                }
+                # Under a headless console, Start-Process fails (0xffffffff) for console apps like powershell.exe / wt.exe,
+                # but cmd.exe launches fine - so cmd's start is the fallback, and the only route for admin.
+                # Elevated windows ignore typed keys from us (UIPI): admin commands go in args, not type/key.
+                $viaCmd = @{ FilePath = 'cmd.exe'; WindowStyle = 'Hidden'; ErrorAction = 'Stop'
+                             ArgumentList = '/c start "" "{0}" {1}' -f $a.FilePath, $a.ArgumentList }
+                if ($a.WorkingDirectory) { $viaCmd.WorkingDirectory = $a.WorkingDirectory }
+                if ($s.admin) { Start-Process @viaCmd -Verb RunAs }
+                else { try { Start-Process @a -ErrorAction Stop } catch { Start-Process @viaCmd } }
             }
             elseif ($null -ne $s.wait) { Start-Sleep -Milliseconds ([int]$s.wait) }
             elseif ($null -ne $s.type) { [LunchDot.Input]::Type((& $x $s.type)) }
